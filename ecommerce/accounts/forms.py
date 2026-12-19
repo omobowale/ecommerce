@@ -26,7 +26,8 @@ class SignUpForm(UserCreationForm):
     )
 
     class Meta(UserCreationForm.Meta):
-        model = User
+        # Added this for test
+        model = User    
         fields = ("first_name", "last_name", "username", "email")
 
     def __init__(self, *args, **kwargs):
