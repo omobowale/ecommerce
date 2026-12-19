@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container page page--narrow">
+    <div class="card card--padded">
+        {% include "partials/delete_confirm.html" %}
+    </div>
+</div>
+{% endblock %}

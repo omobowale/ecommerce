@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load product_extras %}
+
+{% block title %}Admins only{% endblock %}
+
+{% block content %}
+<div class="container page">
+    <div class="status-card">
+        <span class="status-card__icon" aria-hidden="true"><i class="fa-solid fa-user-lock"></i></span>
+        <p class="status-card__code">Error 403 · Not allowed</p>
+        <h1 class="status-card__title">Admins only</h1>
+        <p class="status-card__text">{{ exception|default:"You don't have permission to open this page." }}</p>
+        {% if user.is_authenticated %}
+        <p class="status-card__who">
+            <span class="avatar" aria-hidden="true">{{ user|initials }}</span>
+            <span>You're logged in as <strong>{{ user.get_username }}</strong>, which can't manage products.</span>
+        </p>
+        {% endif %}
+        <div class="status-card__actions">
+            <a class="btn btn--primary" href="{% url 'products_list' %}"><i class="fa-solid fa-store" aria-hidden="true"></i> Back to the shop</a>
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" />
+                <button class="btn btn--secondary" type="submit"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Log in as an admin</button>
+            </form>
+            {% else %}
+            <a class="btn btn--secondary" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Log in</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% comment %}
+One form field with a label, an icon inside the box, help text and errors.
+    field     the bound field (required)
+    icon      Font Awesome icon name shown inside the box, e.g. "fa-envelope"
+    toggle    True for password fields: adds the show/hide button
+{% endcomment %}
+<div class="field{% if field.errors %} has-error{% endif %}">
+    <label class="field__label" for="{{ field.id_for_label }}">
+        {{ field.label }}{% if not field.field.required %} <span class="field__optional">Optional</span>{% endif %}
+    </label>
+    <div class="input-icon{% if toggle %} input-icon--toggle{% endif %}">
+        {% if icon %}<i class="fa-solid {{ icon }} input-icon__icon" aria-hidden="true"></i>{% endif %}
+        {{ field }}
+        {% if toggle %}
+        <button class="input-icon__toggle" type="button" aria-label="Show password" aria-pressed="false" data-password-toggle>
+            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+        </button>
+        {% endif %}
+    </div>
+    {% if field.help_text %}<p class="field__help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+    {% if field.errors %}
+    <div id="{{ field.auto_id }}_error">
+        {% for error in field.errors %}<p class="field__error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ error }}</p>{% endfor %}
+    </div>
+    {% endif %}
+</div>

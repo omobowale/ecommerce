@@ -1,0 +1,54 @@
+{% load product_extras %}
+{% comment %}
+The colourful panel beside the login and signup forms.
+    eyebrow, headline   text at the top
+    showcase            a few real products (see accounts/views.py)
+{% endcomment %}
+<aside class="auth-showcase">
+    <span class="auth-showcase__orb auth-showcase__orb--one" aria-hidden="true"></span>
+    <span class="auth-showcase__orb auth-showcase__orb--two" aria-hidden="true"></span>
+
+    <a class="brand auth-showcase__brand" href="{% url 'products_list' %}">
+        <span class="brand__mark" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span>
+        <span class="brand__name">{{ store_name }}</span>
+    </a>
+
+    <div class="auth-showcase__body">
+        <span class="auth-showcase__eyebrow"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> {{ eyebrow }}</span>
+        <h2 class="auth-showcase__title">{{ headline }}</h2>
+        <ul class="auth-perks">
+            <li>
+                <span class="auth-perks__icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+                <span><strong>Add to cart in one click</strong>Fill your cart without ever leaving the page.</span>
+            </li>
+            <li>
+                <span class="auth-perks__icon" aria-hidden="true"><i class="fa-solid fa-cart-shopping"></i></span>
+                <span><strong>Your cart comes with you</strong>Anything you added before logging in is still there after.</span>
+            </li>
+            <li>
+                <span class="auth-perks__icon" aria-hidden="true"><i class="fa-solid fa-palette"></i></span>
+                <span><strong>Easy on the eyes</strong>Light, dark and three more themes to choose from.</span>
+            </li>
+        </ul>
+    </div>
+
+    {% if showcase %}
+    <div class="auth-stack">
+        <p class="auth-stack__label">New in store</p>
+        <ul class="auth-stack__list">
+            {% for product in showcase %}
+            <li class="auth-stack__card">
+                <span class="auth-stack__media">
+                    {% if product.image %}<img src="{{ product.image.url }}" alt="" />{% else %}<i class="fa-solid fa-image" aria-hidden="true"></i>{% endif %}
+                </span>
+                <span class="auth-stack__info">
+                    <span class="auth-stack__name">{{ product.name }}</span>
+                    <span class="auth-stack__price">{{ product.price|money }}</span>
+                </span>
+                <span class="auth-stack__swatch swatch" style="--swatch: {{ product.color|swatch }}" aria-hidden="true"></span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</aside>

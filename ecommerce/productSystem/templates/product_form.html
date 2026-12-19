@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% load product_extras %}
+
+{% block title %}{% if product %}Edit {{ product.name }}{% else %}New product{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'products_list' %}"><i class="fa-solid fa-store" aria-hidden="true"></i> Shop</a>
+        <i class="fa-solid fa-chevron-right breadcrumbs__sep" aria-hidden="true"></i>
+        {% if product %}
+        <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+        <i class="fa-solid fa-chevron-right breadcrumbs__sep" aria-hidden="true"></i>
+        <span aria-current="page">Edit</span>
+        {% else %}
+        <span aria-current="page">New product</span>
+        {% endif %}
+    </nav>
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">{% if product %}Edit product{% else %}Add a new product{% endif %}</h1>
+            <p class="page-sub">{% if product %}Update the details below and save your changes.{% else %}Fill in the details below. You'll see a live preview as you type.{% endif %}</p>
+        </div>
+    </div>
+
+    {% if form.errors %}
+    <div class="alert alert--danger" role="alert">
+        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+        <div>
+            <strong>Some fields need your attention.</strong>
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <form class="product-form" method="post" enctype="multipart/form-data" data-product-form>
+        {% csrf_token %}
+
+        <div class="form-layout">
+            <div class="form-main">
+                <!-- Basic information -->
+                <section class="card">
+                    <header class="card__head">
+                        <span class="card__icon" aria-hidden="true"><i class="fa-solid fa-box"></i></span>
+                        <div>
+                            <h2 class="card__title">Basic information</h2>
+                            <p class="card__sub">The name and description shoppers will see.</p>
+                        </div>
+                    </header>
+
+                    <div class="field{% if form.name.errors %} has-error{% endif %}">
+                        <label class="field__label" for="{{ form.name.id_for_label }}">Product name</label>
+                        {{ form.name }}
+                        {% for error in form.name.errors %}<p class="field__error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ error }}</p>{% endfor %}
+                    </div>
+
+                    <div class="field{% if form.description.errors %} has-error{% endif %}">
+                        <label class="field__label" for="{{ form.description.id_for_label }}">Description</label>
+                        <div class="editor" data-editor>
+                            <div class="editor__toolbar" role="toolbar" aria-label="Text formatting">
+                                <div class="editor__group">
+                                    <button class="editor__btn" type="button" data-format="bold" title="Bold (Ctrl+B)" aria-label="Bold"><i class="fa-solid fa-bold"></i></button>
+                                    <button class="editor__btn" type="button" data-format="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i class="fa-solid fa-italic"></i></button>
+                                    <button class="editor__btn" type="button" data-format="strike" title="Strikethrough" aria-label="Strikethrough"><i class="fa-solid fa-strikethrough"></i></button>
+                                </div>
+                                <span class="editor__divider" aria-hidden="true"></span>
+                                <div class="editor__group">
+                                    <button class="editor__btn" type="button" data-format="heading" title="Heading" aria-label="Heading"><i class="fa-solid fa-heading"></i></button>
+                                    <button class="editor__btn" type="button" data-format="quote" title="Quote" aria-label="Quote"><i class="fa-solid fa-quote-left"></i></button>
+                                </div>
+                                <span class="editor__divider" aria-hidden="true"></span>
+                                <div class="editor__group">
+                                    <button class="editor__btn" type="button" data-format="ul" title="Bulleted list" aria-label="Bulleted list"><i class="fa-solid fa-list-ul"></i></button>
+                                    <button class="editor__btn" type="button" data-format="ol" title="Numbered list" aria-label="Numbered list"><i class="fa-solid fa-list-ol"></i></button>
+                                </div>
+
+                                <div class="editor__tabs" role="tablist" aria-label="Editor mode">
+                                    <button class="editor__tab is-active" type="button" role="tab" aria-selected="true" data-editor-tab="write"><i class="fa-solid fa-pen" aria-hidden="true"></i> Write</button>
+                                    <button class="editor__tab" type="button" role="tab" aria-selected="false" data-editor-tab="preview"><i class="fa-solid fa-eye" aria-hidden="true"></i> Preview</button>
+                                </div>
+                            </div>
+
+                            {{ form.description }}
+                            <div class="editor__preview prose" data-editor-preview hidden></div>
+
+                            <div class="editor__footer">
+                                <span><i class="fa-solid fa-keyboard" aria-hidden="true"></i> Select text and use the toolbar, or type **bold**, *italic*, - lists</span>
+                                <span class="editor__count" data-editor-count></span>
+                            </div>
+                        </div>
+                        {% for error in form.description.errors %}<p class="field__error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ error }}</p>{% endfor %}
+                    </div>
+                </section>
+
+                <!-- Pricing & inventory -->
+                <section class="card">
+                    <header class="card__head">
+                        <span class="card__icon card__icon--success" aria-hidden="true"><i class="fa-solid fa-tag"></i></span>
+                        <div>
+                            <h2 class="card__title">Pricing &amp; inventory</h2>
+                            <p class="card__sub">How much it costs and how many you have.</p>
+                        </div>
+                    </header>
+
+                    <div class="field-grid">
+                        <div class="field{% if form.price.errors %} has-error{% endif %}">
+                            <label class="field__label" for="{{ form.price.id_for_label }}">Price</label>
+                            <div class="input-group">
+                                <span class="input-group__addon" aria-hidden="true">{% if currency_symbol %}{{ currency_symbol }}{% else %}<i class="fa-solid fa-tag"></i>{% endif %}</span>
+                                {{ form.price }}
+                            </div>
+                            {% for error in form.price.errors %}<p class="field__error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ error }}</p>{% endfor %}
+                        </div>
+
+                        <div class="field{% if form.quantity.errors %} has-error{% endif %}">
+                            <label class="field__label" for="{{ form.quantity.id_for_label }}">Quantity in stock</label>
+                            <div class="stepper stepper--block" data-stepper>
+                                <button class="stepper__btn" type="button" data-step="-1" aria-label="Decrease stock"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                                {{ form.quantity }}
+                                <button class="stepper__btn" type="button" data-step="1" aria-label="Increase stock"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                            </div>
+                            {% for error in form.quantity.errors %}<p class="field__error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ error }}</p>{% endfor %}
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Colour -->
+                <section class="card">
+                    <header class="card__head">
+                        <span class="card__icon card__icon--warning" aria-hidden="true"><i class="fa-solid fa-swatchbook"></i></span>
+                        <div>
+                            <h2 class="card__title">Colour</h2>
+                            <p class="card__sub">Pick a colour, or choose your own.</p>
+                        </div>
+                    </header>
+
+                    <div class="field{% if form.color.errors %} has-error{% endif %}">
+                        <div class="swatch-picker" role="radiogroup" aria-label="Colour">
+                            {% for value, label in form.color_choices %}
+                            <label class="swatch-option" title="{{ label }}">
+                                <input type="radio" name="color" value="{{ value }}" data-label="{{ label }}" {% if form.selected_color == value %}checked{% endif %} />
+                                <span class="swatch-option__dot" style="--swatch: {{ value|swatch }}"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+                                <span class="swatch-option__label">{{ label }}</span>
+                            </label>
+                            {% endfor %}
+                            <label class="swatch-option swatch-option--custom" title="Custom colour">
+                                <input type="radio" name="color" value="{{ form.custom_color|default:'#6366f1' }}" data-custom-color-radio {% if form.custom_color %}checked{% endif %} />
+                                <span class="swatch-option__dot{% if form.custom_color %} has-color{% endif %}" style="--swatch: {{ form.custom_color|default:'#6366f1' }}">
+                                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                    <i class="fa-solid fa-eye-dropper swatch-option__picker-icon" aria-hidden="true"></i>
+                                </span>
+                                <span class="swatch-option__label">Custom</span>
+                                <input class="swatch-option__picker" type="color" value="{{ form.custom_color|default:'#6366f1' }}" aria-label="Choose a custom colour" data-custom-color />
+                            </label>
+                        </div>
+                        {% for error in form.color.errors %}<p class="field__error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ error }}</p>{% endfor %}
+                    </div>
+                </section>
+            </div>
+
+            <aside class="form-side">
+                <!-- Image -->
+                <section class="card">
+                    <header class="card__head">
+                        <span class="card__icon card__icon--info" aria-hidden="true"><i class="fa-solid fa-image"></i></span>
+                        <div>
+                            <h2 class="card__title">Product image</h2>
+                            <p class="card__sub">A clear photo sells better.</p>
+                        </div>
+                    </header>
+
+                    <div class="field{% if form.image.errors %} has-error{% endif %}">
+                        <div class="dropzone{% if product.image %} has-file{% endif %}" data-dropzone data-max-bytes="5242880">
+                            {{ form.image }}
+                            <div class="dropzone__empty">
+                                <span class="dropzone__icon" aria-hidden="true"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+                                <p class="dropzone__title"><strong>Click to upload</strong> or drag and drop</p>
+                                <p class="dropzone__hint">JPG, PNG, WebP or GIF · up to 5 MB</p>
+                            </div>
+                            <div class="dropzone__preview">
+                                <img src="{% if product.image %}{{ product.image.url }}{% endif %}" alt="" data-dropzone-img />
+                                <span class="dropzone__replace"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Click or drop to replace</span>
+                            </div>
+                            <button class="dropzone__remove" type="button" aria-label="Remove image" title="Remove image" data-dropzone-remove><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+                        </div>
+                        {{ form.remove_image }}
+                        <p class="field__error" data-dropzone-error hidden></p>
+                        {% for error in form.image.errors %}<p class="field__error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ error }}</p>{% endfor %}
+                    </div>
+                </section>
+
+                <!-- Live preview -->
+                <section class="card preview-card">
+                    <header class="card__head">
+                        <span class="card__icon card__icon--accent" aria-hidden="true"><i class="fa-solid fa-eye"></i></span>
+                        <div>
+                            <h2 class="card__title">Live preview</h2>
+                            <p class="card__sub">How it will look in the shop.</p>
+                        </div>
+                    </header>
+
+                    <div class="product-card product-card--preview" data-live-preview data-currency="{{ currency_symbol }}" aria-hidden="true">
+                        <div class="product-card__media{% if product.image %} has-image{% endif %}" data-live="media">
+                            <img src="{% if product.image %}{{ product.image.url }}{% endif %}" alt="" data-live="image" {% if not product.image %}hidden{% endif %} />
+                            <span class="placeholder" data-live="placeholder" {% if product.image %}hidden{% endif %}><i class="fa-solid fa-image"></i></span>
+                        </div>
+                        <div class="product-card__body">
+                            <p class="product-card__color"><span class="swatch" data-live="swatch"></span><span data-live="color"></span></p>
+                            <h3 class="product-card__name" data-live="name"></h3>
+                            <p class="product-card__desc" data-live="description"></p>
+                            <div class="product-card__footer">
+                                <span class="price" data-live="price"></span>
+                                <span class="btn btn--primary btn--sm"><i class="fa-solid fa-cart-plus"></i><span>Add</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+
+        <div class="form-actions">
+            <div class="form-actions__inner">
+                {% if product and perms.productSystem.delete_product %}
+                <a class="btn btn--danger-ghost" href="{% url 'product_delete' product.pk %}" data-dialog-open="delete-dialog" aria-label="Delete product" title="Delete product"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span class="form-actions__label">Delete</span></a>
+                {% endif %}
+                <span class="form-actions__spacer"></span>
+                <a class="btn btn--ghost" href="{% if product %}{{ product.get_absolute_url }}{% else %}{% url 'products_list' %}{% endif %}">Cancel</a>
+                <button class="btn btn--primary" type="submit">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    {% if product %}Save changes{% else %}Create product{% endif %}
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if product and perms.productSystem.delete_product %}
+<dialog class="modal" id="delete-dialog" aria-labelledby="delete-title">
+    <div class="modal__body">
+        {% include "partials/delete_confirm.html" with in_dialog=True %}
+    </div>
+</dialog>
+{% endif %}
+{% endblock %}

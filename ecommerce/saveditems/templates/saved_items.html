@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Saved items{% endblock %}
+
+{% block content %}
+<div class="container page">
+    {% with count=saved_items|length %}
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Saved items</h1>
+            <p class="page-sub">{% if count %}{{ count }} item{{ count|pluralize }} saved for later{% else %}Nothing saved yet{% endif %}</p>
+        </div>
+        {% if count %}
+        <a class="btn btn--secondary" href="{% url 'products_list' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Continue shopping</a>
+        {% endif %}
+    </div>
+
+    {% if count %}
+    <ul class="product-grid" aria-label="Your saved items">
+        {% for saved_item in saved_items %}
+        {% include "partials/product_card.html" with product=saved_item.product saved_at=saved_item.created_at %}
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state empty-state--page">
+        <span class="empty-state__icon" aria-hidden="true"><i class="fa-solid fa-heart"></i></span>
+        <h2>No saved items yet</h2>
+        <p>Products you save will show up here, so they're easy to find again.</p>
+        <a class="btn btn--primary btn--lg" href="{% url 'products_list' %}"><i class="fa-solid fa-store" aria-hidden="true"></i> Start shopping</a>
+    </div>
+    {% endif %}
+    {% endwith %}
+</div>
+{% endblock %}

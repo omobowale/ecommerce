@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% comment %}
+Split layout for the login and signup pages: a colourful panel on the left,
+the form on the right. No site header or footer, so nothing distracts from the form.
+{% endcomment %}
+
+{% block body_class %}auth-body{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="auth">
+    {% block showcase %}{% endblock %}
+
+    <div class="auth-main">
+        <div class="auth-topbar">
+            <a class="brand auth-topbar__brand" href="{% url 'products_list' %}">
+                <span class="brand__mark" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span>
+                <span class="brand__name">{{ store_name }}</span>
+            </a>
+            <a class="btn btn--ghost btn--sm auth-topbar__back" href="{% url 'products_list' %}">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to shop
+            </a>
+            {% include "partials/theme_menu.html" %}
+        </div>
+
+        <div class="auth-content">
+            <div class="auth-card">
+                {% block card %}{% endblock %}
+            </div>
+        </div>
+
+        <p class="auth-legal">&copy; {% now "Y" %} {{ store_name }}. Your details are only used to run your account.</p>
+    </div>
+</div>
+{% endblock %}

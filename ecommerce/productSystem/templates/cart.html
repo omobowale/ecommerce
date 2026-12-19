@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load product_extras %}
+
+{% block title %}Your cart{% endblock %}
+
+{% block content %}
+<div class="container page">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Your cart</h1>
+            <p class="page-sub">{% if lines %}{{ item_count }} item{{ item_count|pluralize }} ready to go{% else %}Nothing here yet{% endif %}</p>
+        </div>
+        {% if lines %}
+        <a class="btn btn--secondary" href="{% url 'products_list' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Continue shopping</a>
+        {% endif %}
+    </div>
+
+    {% if lines %}
+    <div class="cart-layout">
+        <section class="card cart-items" aria-label="Items in your cart">
+            <ul class="cart-list">
+                {% for line in lines %}
+                {% with product=line.product %}
+                <li class="cart-item">
+                    <a class="cart-item__media{% if product.image %} has-image{% endif %}" href="{{ product.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+                        {% if product.image %}<img src="{{ product.image.url }}" alt="" />{% else %}<i class="fa-solid fa-image"></i>{% endif %}
+                    </a>
+
+                    <div class="cart-item__info">
+                        <a class="cart-item__name" href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                        <p class="cart-item__meta">
+                            <span class="swatch" style="--swatch: {{ product.color|swatch }}"></span>{{ product.color|color_label }}
+                            <span class="dot" aria-hidden="true"></span>
+                            {{ product.price|money }} each
+                        </p>
+                        {% if product.is_low_stock %}
+                        <p class="cart-item__warn"><i class="fa-solid fa-fire" aria-hidden="true"></i> Only {{ product.quantity }} left</p>
+                        {% endif %}
+                    </div>
+
+                    <form class="stepper stepper--sm" method="post" action="{% url 'cart_update' product.pk %}" aria-label="Quantity of {{ product.name }}">
+                        {% csrf_token %}
+                        <button class="stepper__btn" type="submit" name="quantity" value="{{ line.quantity|add:'-1' }}" aria-label="Decrease quantity">
+                            <i class="fa-solid {% if line.quantity == 1 %}fa-trash-can{% else %}fa-minus{% endif %}" aria-hidden="true"></i>
+                        </button>
+                        <span class="stepper__value" aria-live="polite">{{ line.quantity }}</span>
+                        <button class="stepper__btn" type="submit" name="quantity" value="{{ line.quantity|add:'1' }}" aria-label="Increase quantity" {% if line.quantity >= product.quantity %}disabled{% endif %}>
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        </button>
+                    </form>
+
+                    <p class="cart-item__total">{{ line.total|money }}</p>
+
+                    <form method="post" action="{% url 'cart_remove' product.pk %}">
+                        {% csrf_token %}
+                        <button class="icon-btn icon-btn--danger" type="submit" aria-label="Remove {{ product.name }}" title="Remove">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                </li>
+                {% endwith %}
+                {% endfor %}
+            </ul>
+
+            <div class="cart-items__foot">
+                <form method="post" action="{% url 'cart_clear' %}">
+                    {% csrf_token %}
+                    <button class="btn btn--ghost btn--sm" type="submit"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Clear cart</button>
+                </form>
+            </div>
+        </section>
+
+        <aside class="card summary" aria-label="Order summary">
+            <h2 class="summary__title">Order summary</h2>
+            <dl class="summary__rows">
+                <div><dt>Items</dt><dd>{{ item_count }}</dd></div>
+                <div><dt>Subtotal</dt><dd>{{ subtotal|money }}</dd></div>
+            </dl>
+            <div class="summary__total">
+                <span>Total</span>
+                <strong>{{ subtotal|money }}</strong>
+            </div>
+            <button class="btn btn--primary btn--lg btn--block" type="button" disabled>
+                <i class="fa-solid fa-lock" aria-hidden="true"></i> Checkout
+            </button>
+            <p class="summary__note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Checkout isn't available yet.</p>
+        </aside>
+    </div>
+    {% else %}
+    <div class="empty-state empty-state--page">
+        <span class="empty-state__icon" aria-hidden="true"><i class="fa-solid fa-cart-shopping"></i></span>
+        <h2>Your cart is empty</h2>
+        <p>Products you add will show up here.</p>
+        <a class="btn btn--primary btn--lg" href="{% url 'products_list' %}"><i class="fa-solid fa-store" aria-hidden="true"></i> Start shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

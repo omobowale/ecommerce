@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load product_extras %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'products_list' %}"><i class="fa-solid fa-store" aria-hidden="true"></i> Shop</a>
+        <i class="fa-solid fa-chevron-right breadcrumbs__sep" aria-hidden="true"></i>
+        <span aria-current="page">{{ product.name }}</span>
+    </nav>
+
+    <div class="product-layout">
+        <div class="gallery{% if product.image %} has-image{% endif %}">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" />
+            {% else %}
+            <span class="placeholder placeholder--lg">
+                <i class="fa-solid fa-image" aria-hidden="true"></i>
+                <span>No image yet</span>
+                {% if perms.productSystem.change_product %}
+                <a class="btn btn--secondary btn--sm" href="{% url 'product_update' product.pk %}"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Upload one</a>
+                {% endif %}
+            </span>
+            {% endif %}
+        </div>
+
+        <div class="product-info">
+            <div class="product-info__top">
+                {% if product.is_sold_out %}
+                <span class="pill pill--danger"><i class="fa-solid fa-circle" aria-hidden="true"></i> Sold out</span>
+                {% elif product.is_low_stock %}
+                <span class="pill pill--warning"><i class="fa-solid fa-circle" aria-hidden="true"></i> Low stock · {{ product.quantity }} left</span>
+                {% else %}
+                <span class="pill pill--success"><i class="fa-solid fa-circle" aria-hidden="true"></i> In stock · {{ product.quantity }} available</span>
+                {% endif %}
+
+                {% if perms.productSystem.change_product or perms.productSystem.delete_product %}
+                <div class="dropdown dropdown--end" data-dropdown>
+                    <button class="icon-btn icon-btn--bordered" type="button" aria-label="More actions" aria-haspopup="true" aria-expanded="false" data-dropdown-toggle>
+                        <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown__menu" role="menu">
+                        {% if perms.productSystem.change_product %}
+                        <a class="menu-item" role="menuitem" href="{% url 'product_update' product.pk %}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit product</a>
+                        {% endif %}
+                        {% if perms.productSystem.delete_product %}
+                        <a class="menu-item menu-item--danger" role="menuitem" href="{% url 'product_delete' product.pk %}" data-dialog-open="delete-dialog"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete product</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <h1 class="product-info__title">{{ product.name }}</h1>
+            <p class="product-info__price">{{ product.price|money }}</p>
+
+            <div class="product-info__row">
+                <span class="product-info__label">Colour</span>
+                <span class="color-chip"><span class="swatch swatch--lg" style="--swatch: {{ product.color|swatch }}"></span>{{ product.color|color_label }}</span>
+            </div>
+
+            <form class="buy-box" method="post" action="{% url 'cart_add' product.pk %}" data-ajax-cart>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                <div class="buy-box__row">
+                    <div class="stepper" data-stepper>
+                        <button class="stepper__btn" type="button" data-step="-1" aria-label="Decrease quantity"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                        <input class="stepper__input" type="number" name="quantity" value="1" min="1" max="{{ can_add|default:1 }}" aria-label="Quantity" data-quantity-input {% if not can_add %}disabled{% endif %} />
+                        <button class="stepper__btn" type="button" data-step="1" aria-label="Increase quantity"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                    </div>
+                    <button class="btn btn--primary btn--lg buy-box__submit" type="submit" {% if not can_add %}disabled{% endif %}>
+                        <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+                        <span>{% if product.is_sold_out %}Sold out{% else %}Add to cart{% endif %}</span>
+                    </button>
+                </div>
+                <p class="buy-box__note" data-in-cart-note {% if not in_cart %}hidden{% endif %}>
+                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <span><span data-in-cart-count>{{ in_cart }}</span> in your cart</span>
+                    <a class="link" href="{% url 'cart_detail' %}">View cart <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </p>
+            </form>
+
+            <section class="product-info__section">
+                <h2 class="product-info__heading">Description</h2>
+                <div class="prose">{{ product.description|rich_text }}</div>
+            </section>
+
+            <dl class="spec-list">
+                <div><dt><i class="fa-solid fa-hashtag" aria-hidden="true"></i> Product ID</dt><dd>{{ product.pk }}</dd></div>
+                <div><dt><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Stock</dt><dd>{{ product.quantity }} unit{{ product.quantity|pluralize }}</dd></div>
+                <div><dt><i class="fa-solid fa-swatchbook" aria-hidden="true"></i> Colour</dt><dd>{{ product.color|color_label }}</dd></div>
+            </dl>
+
+            {% if perms.productSystem.change_product or perms.productSystem.delete_product %}
+            <div class="product-info__actions">
+                <span class="role-tag"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Admin</span>
+                {% if perms.productSystem.change_product %}
+                <a class="btn btn--secondary" href="{% url 'product_update' product.pk %}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit</a>
+                {% endif %}
+                {% if perms.productSystem.delete_product %}
+                <a class="btn btn--danger-ghost" href="{% url 'product_delete' product.pk %}" data-dialog-open="delete-dialog"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if related %}
+    <section class="related">
+        <div class="section-head">
+            <h2 class="section-title">You might also like</h2>
+            <a class="link" href="{% url 'products_list' %}">View all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <ul class="product-grid">
+            {% for item in related %}
+            {% include "partials/product_card.html" with product=item %}
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+</div>
+
+{% if perms.productSystem.delete_product %}
+<dialog class="modal" id="delete-dialog" aria-labelledby="delete-title">
+    <div class="modal__body">
+        {% include "partials/delete_confirm.html" with in_dialog=True %}
+    </div>
+</dialog>
+{% endif %}
+{% endblock %}

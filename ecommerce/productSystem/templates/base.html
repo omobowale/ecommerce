@@ -1,0 +1,205 @@
+{% load static product_extras %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Shop{% endblock %} · {{ store_name }}</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235b4cf0'/%3E%3Cstop offset='1' stop-color='%23e0459b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M13 13v-2a3 3 0 0 1 6 0v2' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9.5 13h13l-1 10.5h-11z' fill='white'/%3E%3C/svg%3E" />
+
+    <script>
+        // Apply the saved theme before the page is drawn, so it never flashes the wrong theme
+        (function () {
+            var choice = "system";
+            try { choice = localStorage.getItem("theme") || "system"; } catch (e) {}
+            // The admin saves "auto"; that and anything unknown mean "follow the device"
+            if (["system", "light", "dark", "ocean", "rose", "forest"].indexOf(choice) < 0) choice = "system";
+            var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.theme = choice === "system" ? (prefersDark ? "dark" : "light") : choice;
+            document.documentElement.dataset.themeChoice = choice;
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+        integrity="sha384-qrALq7+6jBOZIQsNnT6xGkMDru64qD6uTlDra39xrt2SoXl4pO3FX6Roz/RpR/BS" crossorigin="anonymous"
+        referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{% static 'css/product.css' %}" />
+    <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    {% block header %}
+    <header class="site-header">
+        <div class="container site-header__inner">
+            <a class="brand" href="{% url 'products_list' %}">
+                <span class="brand__mark" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span>
+                <span class="brand__name">{{ store_name }}</span>
+            </a>
+
+            <form class="search" action="{% url 'products_list' %}" method="get" role="search" data-search data-search-url="{% url 'product_search' %}">
+                <i class="fa-solid fa-magnifying-glass search__icon" aria-hidden="true"></i>
+                <input class="search__input" type="search" name="q" value="{{ query|default:'' }}"
+                    placeholder="Search products…" aria-label="Search products" maxlength="100" autocomplete="off"
+                    role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" data-search-input />
+                {% if sort and sort != "featured" %}<input type="hidden" name="sort" value="{{ sort }}" />{% endif %}
+                <kbd class="search__kbd" aria-hidden="true">/</kbd>
+                <span class="search__spinner" aria-hidden="true"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+
+                <div class="search-panel" data-search-panel hidden>
+                    <p class="search-panel__head">
+                        <span>Products</span>
+                        <span class="search-panel__count" data-search-count aria-live="polite"></span>
+                    </p>
+                    <ul class="search-panel__list" id="search-results" role="listbox" aria-label="Matching products" data-search-list></ul>
+                    <div class="search-panel__empty" data-search-empty hidden>
+                        <span class="search-panel__empty-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <p><strong data-search-empty-text></strong>Check the spelling or try a different word.</p>
+                    </div>
+                    <a class="search-panel__all" href="{% url 'products_list' %}" data-search-all>
+                        <span data-search-all-text>See all results</span>
+                        <span class="search-panel__hint" aria-hidden="true"><kbd>Enter</kbd></span>
+                    </a>
+                </div>
+            </form>
+
+            <nav class="header-actions" aria-label="Main">
+                {% if perms.productSystem.add_product %}
+                <a class="btn btn--primary btn--sm header-actions__new" href="{% url 'product_create' %}">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i><span>New product</span>
+                </a>
+                {% endif %}
+
+                {% include "partials/theme_menu.html" %}
+
+                <a class="icon-btn cart-btn" href="{% url 'cart_detail' %}" aria-label="Cart">
+                    <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                    <span class="cart-btn__count" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>
+                </a>
+
+                
+
+                <span class="header-actions__sep" aria-hidden="true"></span>
+
+                {% if user.is_authenticated %}
+                <div class="dropdown account-menu" data-dropdown>
+                    <button class="avatar-btn" type="button" aria-label="Account menu" aria-haspopup="true" aria-expanded="false" data-dropdown-toggle>
+                        <span class="avatar" aria-hidden="true">{{ user|initials }}</span>
+                        <i class="fa-solid fa-chevron-down avatar-btn__caret" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown__menu account-menu__menu" role="menu">
+                        <div class="account-menu__head">
+                            <span class="avatar avatar--lg" aria-hidden="true">{{ user|initials }}</span>
+                            <div class="account-menu__who">
+                                <p class="account-menu__name">{{ user.get_full_name|default:user.get_username }}</p>
+                                <p class="account-menu__email">{{ user.email|default:user.get_username }}</p>
+                                {% if can_manage_products %}<span class="role-tag"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Admin</span>{% endif %}
+                            </div>
+                        </div>
+                        <div class="dropdown__divider" role="separator"></div>
+                        <a class="menu-item" role="menuitem" href="{% url 'cart_detail' %}">
+                            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Your cart
+                            <span class="menu-item__count" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>
+                        </a>
+                        <a class="menu-item" role="menuitem" href="{% url 'saved_list' %}"><i class="fa-solid fa-heart" aria-hidden="true"></i> Saved items</a>
+                        {% if perms.productSystem.add_product %}
+                        <a class="menu-item" role="menuitem" href="{% url 'product_create' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> New product</a>
+                        {% endif %}
+                        {% if user.is_staff %}
+                        <a class="menu-item" role="menuitem" href="{% url 'admin:index' %}"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> Admin panel</a>
+                        {% endif %}
+                        <div class="dropdown__divider" role="separator"></div>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="menu-item menu-item--danger" type="submit" role="menuitem"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out</button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <a class="btn btn--ghost btn--sm header-actions__login" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">
+                    <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span>Log in</span>
+                </a>
+                <a class="btn btn--primary btn--sm header-actions__signup" href="{% url 'signup' %}?next={{ request.get_full_path|urlencode }}">Sign up</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    {% endblock %}
+
+    <div class="toasts" aria-live="polite" data-toasts>
+        {% for message in messages %}
+        <div class="toast toast--{{ message.level_tag }}" role="status" data-toast>
+            <span class="toast__icon" aria-hidden="true">
+                <i class="fa-solid {% if message.level_tag == 'success' %}fa-circle-check{% elif message.level_tag == 'error' %}fa-circle-exclamation{% elif message.level_tag == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+            </span>
+            <p class="toast__text">{{ message }}</p>
+            {% if "cart" in message.extra_tags %}<a class="toast__action" href="{% url 'cart_detail' %}">View cart</a>{% endif %}
+            {% if "saved" in message.extra_tags %}<a class="toast__action" href="{% url 'saved' %}">View saved items</a>{% endif %}
+            <button class="toast__close" type="button" aria-label="Dismiss" data-toast-close><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <template id="toast-template">
+        <div class="toast" role="status" data-toast>
+            <span class="toast__icon" aria-hidden="true"><i class="fa-solid"></i></span>
+            <p class="toast__text"></p>
+            <a class="toast__action" href="{% url 'cart_detail' %}" hidden>View cart</a>
+            <button class="toast__close" type="button" aria-label="Dismiss" data-toast-close><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+    </template>
+
+    <main id="main" class="site-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block footer %}
+    <footer class="site-footer">
+        <div class="container site-footer__inner">
+            <div class="site-footer__about">
+                <a class="brand" href="{% url 'products_list' %}">
+                    <span class="brand__mark" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span>
+                    <span class="brand__name">{{ store_name }}</span>
+                </a>
+                <p>Great products, honest prices and a cart that remembers what you picked.</p>
+            </div>
+            <nav class="site-footer__links" aria-label="Shop">
+                <h2 class="site-footer__heading">Shop</h2>
+                <a href="{% url 'products_list' %}">All products</a>
+                <a href="{% url 'products_list' %}?stock=low">Running low</a>
+                <a href="{% url 'cart_detail' %}">Your cart</a>
+            </nav>
+            {% if can_manage_products or user.is_staff %}
+            <nav class="site-footer__links" aria-label="Manage">
+                <h2 class="site-footer__heading">Manage</h2>
+                {% if perms.productSystem.add_product %}<a href="{% url 'product_create' %}">Add a product</a>{% endif %}
+                {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin panel</a>{% endif %}
+            </nav>
+            {% else %}
+            <nav class="site-footer__links" aria-label="Account">
+                <h2 class="site-footer__heading">Account</h2>
+                {% if user.is_authenticated %}
+                <p class="site-footer__note">Signed in as <strong>{{ user.get_username }}</strong></p>
+                <a href="{% url 'cart_detail' %}">Your cart</a>
+                <a href="{% url 'saved_list' %}">Saved items</a>
+                {% else %}
+                <a href="{% url 'login' %}">Log in</a>
+                <a href="{% url 'signup' %}">Create an account</a>
+                {% endif %}
+            </nav>
+            {% endif %}
+        </div>
+        <div class="container site-footer__bottom">
+            <p>&copy; {% now "Y" %} {{ store_name }}. All rights reserved.</p>
+            <p>Made with <i class="fa-solid fa-heart" aria-label="love"></i> and Django</p>
+        </div>
+    </footer>
+    {% endblock %}
+</body>
+
+</html>

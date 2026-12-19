@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load product_extras %}
+
+{% block title %}{% if query %}Search: {{ query }}{% else %}Products{% endif %}{% endblock %}
+
+{% block content %}
+{% if not query and stock == "all" %}
+<section class="hero">
+    <div class="container hero__inner">
+        <div class="hero__copy">
+            <span class="eyebrow"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Fresh in store</span>
+            <h1 class="hero__title">Find something <span class="text-gradient">you'll love</span></h1>
+            {% if perms.productSystem.add_product %}
+            <p class="hero__text">Browse the full catalogue, add favourites to your cart, or list a new product in seconds.</p>
+            {% elif user.is_authenticated %}
+            <p class="hero__text">Welcome back, {{ user.first_name|default:user.get_username }}. Browse the full catalogue and add your favourites to your cart.</p>
+            {% else %}
+            <p class="hero__text">Browse the full catalogue and add your favourites to your cart. Create a free account to keep it with you.</p>
+            {% endif %}
+            <div class="hero__actions">
+                <a class="btn btn--primary btn--lg" href="#catalogue"><i class="fa-solid fa-store" aria-hidden="true"></i> Shop now</a>
+                {% if perms.productSystem.add_product %}
+                <a class="btn btn--secondary btn--lg" href="{% url 'product_create' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add a product</a>
+                {% elif user.is_authenticated %}
+                <a class="btn btn--secondary btn--lg" href="{% url 'cart_detail' %}"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> View cart</a>
+                {% else %}
+                <a class="btn btn--secondary btn--lg" href="{% url 'signup' %}"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Create an account</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <dl class="hero__stats">
+            <div class="stat">
+                <dt><span class="stat__icon stat__icon--accent" aria-hidden="true"><i class="fa-solid fa-boxes-stacked"></i></span>Products</dt>
+                <dd>{{ stats.total }}</dd>
+            </div>
+            <div class="stat">
+                <dt><span class="stat__icon stat__icon--success" aria-hidden="true"><i class="fa-solid fa-warehouse"></i></span>Units in stock</dt>
+                <dd>{{ stats.units|default:0 }}</dd>
+            </div>
+            <div class="stat">
+                <dt><span class="stat__icon stat__icon--warning" aria-hidden="true"><i class="fa-solid fa-fire"></i></span>Running low</dt>
+                <dd>{{ stats.low }}</dd>
+            </div>
+        </dl>
+    </div>
+</section>
+{% endif %}
+
+<section class="container catalogue" id="catalogue">
+    <div class="section-head">
+        <div>
+            {% if query or stock != "all" %}
+            <h1 class="section-title">{% if query %}Results for &ldquo;{{ query }}&rdquo;{% else %}{% for value, label in stock_filters %}{% if value == stock %}{{ label }}{% endif %}{% endfor %}{% endif %}</h1>
+            {% else %}
+            <h2 class="section-title">All products</h2>
+            {% endif %}
+            <p class="section-sub">
+                {{ products|length }} product{{ products|length|pluralize }}
+                {% if query %}<a class="link" href="{% querystring q=None %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Clear search</a>{% endif %}
+            </p>
+        </div>
+
+        <form class="sort" action="{% url 'products_list' %}" method="get">
+            {% if query %}<input type="hidden" name="q" value="{{ query }}" />{% endif %}
+            {% if stock != "all" %}<input type="hidden" name="stock" value="{{ stock }}" />{% endif %}
+            <label class="sort__label" for="sort"><i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i> Sort</label>
+            <select class="select" id="sort" name="sort" data-autosubmit>
+                {% for value, label in sort_options %}
+                <option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <noscript><button class="btn btn--secondary btn--sm" type="submit">Apply</button></noscript>
+        </form>
+    </div>
+
+    <nav class="chips" aria-label="Filter by stock">
+        {% for value, label in stock_filters %}
+        <a class="chip{% if value == stock %} is-active{% endif %}" href="{% querystring stock=value %}" {% if value == stock %}aria-current="true"{% endif %}>
+            {% if value == "all" %}<i class="fa-solid fa-layer-group" aria-hidden="true"></i>{% elif value == "in" %}<i class="fa-solid fa-circle-check" aria-hidden="true"></i>{% elif value == "low" %}<i class="fa-solid fa-fire" aria-hidden="true"></i>{% else %}<i class="fa-solid fa-ban" aria-hidden="true"></i>{% endif %}
+            {{ label }}
+        </a>
+        {% endfor %}
+    </nav>
+
+    <ul class="product-grid">
+        {% for product in products %}
+        {% include "partials/product_card.html" %}
+        {% empty %}
+        <li class="empty-state">
+            <span class="empty-state__icon" aria-hidden="true"><i class="fa-solid {% if query %}fa-magnifying-glass{% else %}fa-box-open{% endif %}"></i></span>
+            {% if query %}
+            <h2>No products match &ldquo;{{ query }}&rdquo;</h2>
+            <p>Check the spelling or try a different word.</p>
+            <a class="btn btn--secondary" href="{% url 'products_list' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Browse all products</a>
+            {% elif stock != "all" %}
+            <h2>Nothing here right now</h2>
+            <p>No products match this filter.</p>
+            <a class="btn btn--secondary" href="{% url 'products_list' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Show all products</a>
+            {% else %}
+            <h2>No products yet</h2>
+            {% if perms.productSystem.add_product %}
+            <p>Create your first product and it will show up here.</p>
+            <a class="btn btn--primary" href="{% url 'product_create' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add a product</a>
+            {% else %}
+            <p>New products are on the way. Check back soon.</p>
+            {% endif %}
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

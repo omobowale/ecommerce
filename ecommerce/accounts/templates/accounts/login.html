@@ -1,0 +1,44 @@
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}Log in{% endblock %}
+
+{% block showcase %}
+{% include "accounts/_showcase.html" with eyebrow="Welcome back" headline="Pick up right where you left off." %}
+{% endblock %}
+
+{% block card %}
+<div class="auth-card__head">
+    <span class="auth-card__icon" aria-hidden="true"><i class="fa-solid fa-right-to-bracket"></i></span>
+    <h1 class="auth-card__title">Log in</h1>
+    <p class="auth-card__sub">Good to see you again. Enter your details to continue.</p>
+</div>
+
+{% if form.non_field_errors %}
+<div class="alert alert--danger" role="alert">
+    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+    <div>{% for error in form.non_field_errors %}<p class="alert__text">{{ error }}</p>{% endfor %}</div>
+</div>
+{% endif %}
+
+<form class="auth-form" method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+
+    {% include "partials/form_field.html" with field=form.username icon="fa-user" %}
+    {% include "partials/form_field.html" with field=form.password icon="fa-lock" toggle=True %}
+
+    <label class="checkbox">
+        {{ form.remember }}
+        <span>{{ form.remember.label }}</span>
+    </label>
+
+    <button class="btn btn--primary btn--lg btn--block auth-form__submit" type="submit">
+        Log in <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+    </button>
+</form>
+
+<p class="auth-card__switch">
+    New to {{ store_name }}?
+    <a class="link" href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a>
+</p>
+{% endblock %}

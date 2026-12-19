@@ -1,0 +1,28 @@
+{% load product_extras %}
+<div class="confirm">
+    <span class="confirm__icon" aria-hidden="true"><i class="fa-solid fa-trash-can"></i></span>
+    <h2 class="confirm__title" id="delete-title">Delete this product?</h2>
+    <p class="confirm__text">
+        <strong>{{ product.name }}</strong> will be removed from the store{% if product.image %}, along with its image{% endif %}. This can't be undone.
+    </p>
+
+    <div class="confirm__product">
+        <span class="confirm__thumb{% if product.image %} has-image{% endif %}">
+            {% if product.image %}<img src="{{ product.image.url }}" alt="" />{% else %}<i class="fa-solid fa-image" aria-hidden="true"></i>{% endif %}
+        </span>
+        <span>
+            <span class="confirm__name">{{ product.name }}</span>
+            <span class="confirm__meta">{{ product.price|money }} · {{ product.quantity }} in stock</span>
+        </span>
+    </div>
+
+    <form class="confirm__actions" method="post" action="{% url 'product_delete' product.pk %}">
+        {% csrf_token %}
+        {% if in_dialog %}
+        <button class="btn btn--secondary" type="button" data-dialog-close>Cancel</button>
+        {% else %}
+        <a class="btn btn--secondary" href="{{ product.get_absolute_url }}">Cancel</a>
+        {% endif %}
+        <button class="btn btn--danger" type="submit"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Delete product</button>
+    </form>
+</div>

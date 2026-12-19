@@ -1,0 +1,52 @@
+{% load product_extras %}
+<li class="product-card" id="product-{{ product.pk }}">
+    <a class="product-card__media{% if product.image %} has-image{% endif %}" href="{{ product.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+        {% if product.image %}
+        <img src="{{ product.image.url }}" alt="" loading="lazy" />
+        {% else %}
+        <span class="placeholder"><i class="fa-solid fa-image"></i></span>
+        {% endif %}
+    </a>
+
+    {% if product.is_sold_out %}
+    <span class="badge badge--danger product-card__badge">Sold out</span>
+    {% elif product.is_low_stock %}
+    <span class="badge badge--warning product-card__badge"><i class="fa-solid fa-fire" aria-hidden="true"></i> Only {{ product.quantity }} left</span>
+    {% endif %}
+
+    <div class="product-card__quick">
+        <a class="quick-btn" href="{{ product.get_absolute_url }}" title="View" aria-label="View {{ product.name }}"><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
+        {% if perms.productSystem.change_product %}
+        <a class="quick-btn" href="{% url 'product_update' product.pk %}" title="Edit" aria-label="Edit {{ product.name }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+        {% endif %}
+    </div>
+
+    <div class="product-card__body">
+        <p class="product-card__color">
+            <span class="swatch" style="--swatch: {{ product.color|swatch }}"></span>{{ product.color|color_label }}
+        </p>
+        <h3 class="product-card__name"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+        <p class="product-card__desc">{{ product.description|plain_text }}</p>
+        {% if saved_at %}
+        <p class="product-card__saved"><i class="fa-solid fa-heart" aria-hidden="true"></i> Saved <time datetime="{{ saved_at|date:'c' }}">{{ saved_at|date:"j M Y" }}</time></p>
+        {% endif %}
+
+        <div class="product-card__footer">
+            <span class="price">{{ product.price|money }}</span>
+            <form method="post" action="{% url 'save_item' product.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}#product-{{ product.pk }}" />
+                <button type="submit" >
+                    <i class="fa-regular fa-heart" aria-hidden="true"></i>
+                </button>
+            </form>
+            <form method="post" action="{% url 'cart_add' product.pk %}" data-ajax-cart>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}#product-{{ product.pk }}" />
+                <button class="btn btn--primary btn--sm" type="submit" {% if product.is_sold_out %}disabled{% endif %}>
+                    <i class="fa-solid fa-cart-plus" aria-hidden="true"></i><span>Add</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</li>

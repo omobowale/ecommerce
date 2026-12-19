@@ -1,0 +1,58 @@
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}Create an account{% endblock %}
+
+{% block showcase %}
+{% include "accounts/_showcase.html" with eyebrow="Join in seconds" headline="Shop smarter with a free account." %}
+{% endblock %}
+
+{% block card %}
+<div class="auth-card__head">
+    <span class="auth-card__icon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></span>
+    <h1 class="auth-card__title">Create your account</h1>
+    <p class="auth-card__sub">It's free and takes less than a minute.</p>
+</div>
+
+{% if form.non_field_errors %}
+<div class="alert alert--danger" role="alert">
+    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+    <div>{% for error in form.non_field_errors %}<p class="alert__text">{{ error }}</p>{% endfor %}</div>
+</div>
+{% endif %}
+
+<form class="auth-form" method="post" action="{% url 'signup' %}">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+
+    <div class="field-grid">
+        {% include "partials/form_field.html" with field=form.first_name icon="fa-user" %}
+        {% include "partials/form_field.html" with field=form.last_name icon="fa-user" %}
+    </div>
+    {% include "partials/form_field.html" with field=form.username icon="fa-at" %}
+    {% include "partials/form_field.html" with field=form.email icon="fa-envelope" %}
+    {% include "partials/form_field.html" with field=form.password1 icon="fa-lock" toggle=True %}
+
+    <div class="password-hints">
+        <div class="strength" data-strength hidden>
+            <span class="strength__bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+            <span class="strength__label" data-strength-label aria-live="polite"></span>
+        </div>
+        <ul class="checklist" aria-label="Password rules">
+            <li data-rule="length"><span class="checklist__icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span>At least 8 characters</li>
+            <li data-rule="letters"><span class="checklist__icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span>Not only numbers</li>
+            <li data-rule="match"><span class="checklist__icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span>Both passwords match</li>
+        </ul>
+    </div>
+
+    {% include "partials/form_field.html" with field=form.password2 icon="fa-shield-halved" toggle=True %}
+
+    <button class="btn btn--primary btn--lg btn--block auth-form__submit" type="submit">
+        Create account <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+    </button>
+</form>
+
+<p class="auth-card__switch">
+    Already have an account?
+    <a class="link" href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log in</a>
+</p>
+{% endblock %}

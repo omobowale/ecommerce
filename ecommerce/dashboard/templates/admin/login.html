@@ -1,0 +1,73 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+{% comment %}
+The admin's sign-in page, in the shop's look. Same form and fields as Django's own admin login.
+{% endcomment %}
+
+{% block title %}{% if form.errors %}{% translate "Error:" %} {% endif %}{{ block.super }}{% endblock %}
+{% block extrastyle %}{{ block.super }}{% csp_nonce_attr form.media %}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} admin-login{% endblock %}
+
+{% block header %}{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div id="content-main" class="admin-login__card">
+    <div class="admin-login__top">
+        <a class="admin-brand" href="{{ site_url|default:'/' }}">
+            <span class="admin-brand__mark" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span>
+            <span class="admin-brand__name">{{ site_header }}</span>
+            <span class="admin-brand__tag">Admin</span>
+        </a>
+        {% include "admin/color_theme_toggle.html" %}
+    </div>
+
+    <h1 class="admin-login__title">Sign in to the admin</h1>
+    <p class="admin-login__sub">For the {{ site_header }} team. Shopping? <a href="{% url 'login' %}">Log in on the store</a> instead.</p>
+
+    {% if user.is_authenticated %}
+    <p class="errornote">You're signed in as <strong>{{ username }}</strong>, but this account can't use the admin. Sign in with a staff account instead.</p>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}<p class="errornote">{{ error }}</p>{% endfor %}
+    {% elif form.errors %}
+        <p class="errornote">{% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}</p>
+    {% endif %}
+
+    <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+        <div class="form-row">
+            {{ form.username.label_tag }}
+            <div class="admin-field">
+                <i class="fa-solid fa-user" aria-hidden="true"></i>
+                {{ form.username }}
+            </div>
+            {{ form.username.errors }}
+        </div>
+        <div class="form-row">
+            {{ form.password.label_tag }}
+            <div class="admin-field">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                {{ form.password }}
+            </div>
+            {{ form.password.errors }}
+            <input type="hidden" name="next" value="{{ next }}">
+        </div>
+        {% url 'admin_password_reset' as password_reset_url %}
+        {% if password_reset_url %}
+        <p class="admin-login__reset"><a href="{{ password_reset_url }}">{% translate 'Forgotten your login credentials?' %}</a></p>
+        {% endif %}
+        <button type="submit" class="admin-login__submit">Sign in <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+    </form>
+
+    <div class="admin-login__foot">
+        <a href="{{ site_url|default:'/' }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to the store</a>
+        <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Staff only</span>
+    </div>
+</div>
+{% endblock %}
